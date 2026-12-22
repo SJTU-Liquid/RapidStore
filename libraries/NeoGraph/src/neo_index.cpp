@@ -14,12 +14,8 @@ namespace container {
     }
 
     NeoTree* NeoGraphIndex::lock(uint64_t direction) {
-        {
-            std::lock_guard<std::mutex> lock(forest_resize_mutex);
-            if (forest->size() <= direction)
-            {
-                forest->resize(direction + 1);
-            }
+        if(forest->size() <= direction) {
+            return nullptr;     // only vertex insertion creates partitions
         }
         auto raw_direction = forest->at(direction).get();
         if(raw_direction == nullptr) {
@@ -203,12 +199,10 @@ namespace container {
 
     bool NeoGraphIndex::insert_vertex(uint64_t vertex, Property_t* property, WriterTraceBlock* trace_block) {
         auto direction = gen_tree_direction(vertex);
-        {
-            std::lock_guard<std::mutex> lock(forest_resize_mutex);
-            if (forest->size() <= direction)
-            {
-                forest->resize(direction + 1);
-            }
+        // Vertex insertion may grow the forest, so it is serialized.
+        std::lock_guard<std::mutex> guard(forest_resize_mutex);
+        if(forest->size() <= direction) {
+            forest->resize(direction + 1);
         }
         auto raw_direction = forest->at(direction).get();
         if(raw_direction == nullptr) {
@@ -225,6 +219,7 @@ namespace container {
         if(count == 0 || vertices == nullptr) {
             throw std::invalid_argument("insert_vertex_batch: vertices is nullptr or count is 0");
         }
+        std::lock_guard<std::mutex> guard(forest_resize_mutex);
         uint64_t st = 0;
         uint64_t ed = 0;
         if(properties != nullptr) {

@@ -104,6 +104,8 @@ Detailed instructions on how to use the `commandLineParser` to parse command lin
 
 # 4. Configuration and Execution of Experiments
 
+> **Note:** Insert all vertices before starting concurrent edge reads and writes. Inserting new vertices concurrently with other operations is not supported.
+
 For experiments, we implement a test driver in `./wrapper` and an interface for each dynamic graph systems in `./wrapper/apps`. The origin implementation of dynamic graph systems are in `./libraries`. To execute the experiments, the config path in `./test_driver/driver_main.h` should be set to the real path of `config.cfg`. Some of the experiments need to change and re-compile the codes in `driver.h`, we are trying to simply it.
 
 ## Configuration
