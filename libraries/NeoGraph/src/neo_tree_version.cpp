@@ -85,6 +85,9 @@ namespace container {
     }
 
     bool NeoTreeVersion::has_edge(uint64_t src, uint64_t dest) const {
+#if SIMULATE_PER_EDGE_VERSIONING_ENABLE != 0
+        simulate_version_check(src, dest);
+#endif
         NeoVertex vertex = vertex_map->at(src & VERTEX_GROUP_MASK);
         uint64_t degree = vertex.degree;
         auto neighbor = (RangeElement*) vertex.neighborhood_ptr;
@@ -609,6 +612,28 @@ namespace container {
         NeoVertex &vertex = vertex_map->at(src & VERTEX_GROUP_MASK);
         assert(vertex.exist);
         uint64_t degree = vertex.degree;
+
+#if SIMULATE_PER_EDGE_VERSIONING_ENABLE != 0
+        // Simulated per-edge versioning (see config.h): ARTs are updated in place.
+        if (!vertex.is_independent) {
+            std::vector<RangeElement> elems{(RangeElement) dest};
+            std::vector<Property_t*> props{property};
+            auto new_art = new ART();
+            delete new_art->root;
+            batch_subtree_build<false>(&new_art->root, 0, elems.data(), props.data(), 1, trace_block);
+            vertex.neighborhood_ptr = (uint64_t) new_art;
+            vertex.neighbor_offset = 0;
+            vertex.range_node_idx = 0;
+            vertex.is_independent = true;
+            vertex.is_art = true;
+            vertex.degree = 1;
+            independent_map.set(src & VERTEX_GROUP_MASK);
+        } else if (!((ART*) vertex.neighborhood_ptr)->has_element(dest)) {
+            ((ART*) vertex.neighborhood_ptr)->insert_element(src, dest, property, trace_block);
+            vertex.degree++;
+        }
+        return;
+#endif
 
         if (!vertex.is_independent) {    // Use clustered range tree to store
             NeoRangeNode &node = *find_range_node(src & VERTEX_GROUP_MASK);

@@ -3,8 +3,16 @@
 #include <limits>
 #include <cstdint>
 
+// Simulated per-edge versioning baseline, re-implemented as described in issue #1.
+// Not the original code used for Table 6. Insert-only; no concurrent readers.
+#define SIMULATE_PER_EDGE_VERSIONING_ENABLE 0
+
 // For NeoGraph
+#if SIMULATE_PER_EDGE_VERSIONING_ENABLE != 0
+#define VERTEX_GROUP_BITS 0     // one vertex per partition, as in per-vertex locking
+#else
 #define VERTEX_GROUP_BITS 6
+#endif
 constexpr uint64_t VERTEX_GROUP_SIZE = 1 << VERTEX_GROUP_BITS;
 constexpr uint64_t VERTEX_GROUP_MASK = (1 << VERTEX_GROUP_BITS) - 1;
 constexpr uint64_t INDEPENDENT_MAP_BLOCK_NUM = (VERTEX_GROUP_SIZE + 63) / 64;
@@ -22,7 +30,6 @@ constexpr uint64_t INDEPENDENT_MAP_BLOCK_NUM = (VERTEX_GROUP_SIZE + 63) / 64;
 
 #define COMPRESSION_ENABLE 1
 #define FROM_CLUSTERED_TO_SMALL_VEC_ENABLE 0
-#define SIMULATE_PER_EDGE_VERSIONING_ENABLE 0
 // For segment pool
 #define SEGMENT_POOL_INIT_SIZE 256
 #define BATCH_UPDATE_THREAD_NUM 31

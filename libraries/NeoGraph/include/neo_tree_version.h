@@ -9,6 +9,15 @@
 #include "neo_reader_trace.h"
 
 namespace container {
+#if SIMULATE_PER_EDGE_VERSIONING_ENABLE != 0
+    // One integer comparison per edge read, standing in for a timestamp check.
+    // The asm statement keeps the compiler from removing it.
+    inline void simulate_version_check(uint64_t a, uint64_t b) {
+        bool visible = a <= b;
+        asm volatile("" : : "r"(visible));
+    }
+#endif
+
     class NeoTreeVersion {
     public:
         RangeNodeSegment_t* node_block;
@@ -149,7 +158,14 @@ namespace container {
         } else if (!vertex.is_art) {
             ((RangeTree*)vertex.neighborhood_ptr)->for_each(callback);
         } else {
+#if SIMULATE_PER_EDGE_VERSIONING_ENABLE != 0
+            ((ART*)vertex.neighborhood_ptr)->for_each_element([&](uint64_t dst, double weight) {
+                simulate_version_check(src, dst);
+                callback(dst, weight);
+            });
+#else
             ((ART*)vertex.neighborhood_ptr)->for_each_element(callback);
+#endif
         }
     }
 
