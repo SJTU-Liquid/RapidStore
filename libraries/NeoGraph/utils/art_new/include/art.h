@@ -1,4 +1,5 @@
 #pragma once
+#include <stdexcept>
 
 #include <cstdint>
 #include <tbb/parallel_sort.h>
@@ -71,6 +72,11 @@ namespace container {
 
         ARTRemoveElemCopyRes remove_element_copy(ARTKey key, uint64_t value, WriterTraceBlock* trace_block);
         ARTRemoveElemCopyRes remove_element_copy(uint64_t src, uint64_t dest, WriterTraceBlock* trace_block);
+
+        /// Batch insertion is not supported by the plain ART used in the ablation study.
+        ARTInsertElemBatchRes insert_element_batch(const std::pair<RangeElement, RangeElement> *, Property_t**, uint64_t, WriterTraceBlock*) {
+            throw std::logic_error("art_new: batch insertion is not supported");
+        }
 
 #if EDGE_PROPERTY_NUM >= 1
         ART* set_property(uint64_t element, uint8_t property_id, Property_t property, WriterTraceBlock* trace_block);

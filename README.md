@@ -193,7 +193,7 @@ Vertex partition size can be set by `VERTEX_GROUP_BITS` macro in `./libraries/Ne
 * The Clustered Index (CI) can be disabled by setting `RANGE_LEAF_SIZE` and `ART_EXTRACT_THRESHOLD` macro in `./libraries/NeoGraph/utils/config.h` to `0`.
 * The small vector optimization (VEC) can be enabled by setting `FROM_CLUSTERED_TO_SMALL_VEC_ENABLE` macro in `./libraries/NeoGraph/utils/config.h` to `1`.
 * The per-edge versioning simulation (non-SV) can be enabled by setting `SIMULATE_PER_EDGE_VERSIONING_ENABLE` macro in `./libraries/NeoGraph/utils/config.h` to `1`. It uses one vertex per partition, updates ARTs in place, and adds one integer comparison per edge read. This is a re-implementation (see #1), not the original code used for Table 6, and it supports insertion followed by read-only queries only.
-* The trivial ART structure can be enabled by modify the linked library from `c_art` to `art_new` in `./libraries/NeoGraph/CMakeLists.txt`. Note that some included headers are also needed to be changed.
+* The trivial ART structure can be enabled by modify the linked library from `c_art` to `art_new` in `./libraries/NeoGraph/CMakeLists.txt`. Note that some included headers are also needed to be changed. `art_new` supports the ablation workloads only (single-edge insertion followed by read-only queries); batch insertion and deletion are not supported.
 
 ### Batch Update Mixed Experiment
 
