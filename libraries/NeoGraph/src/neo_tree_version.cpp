@@ -613,8 +613,8 @@ namespace container {
         assert(vertex.exist);
         uint64_t degree = vertex.degree;
 
-#if SIMULATE_PER_EDGE_VERSIONING_ENABLE != 0
-        // Simulated per-edge versioning (see config.h): ARTs are updated in place.
+#if SIMULATE_PER_EDGE_VERSIONING_ENABLE != 0 || RANGE_LEAF_SIZE == 0
+        // Clustered index disabled: every neighbor set is stored directly in an ART.
         if (!vertex.is_independent) {
             std::vector<RangeElement> elems{(RangeElement) dest};
             std::vector<Property_t*> props{property};
@@ -628,7 +628,12 @@ namespace container {
             vertex.is_art = true;
             vertex.degree = 1;
             independent_map.set(src & VERTEX_GROUP_MASK);
-        } else if (!((ART*) vertex.neighborhood_ptr)->has_element(dest)) {
+            return;
+        }
+#endif
+#if SIMULATE_PER_EDGE_VERSIONING_ENABLE != 0
+        // Simulated per-edge versioning (see config.h): update the ART in place.
+        if (!((ART*) vertex.neighborhood_ptr)->has_element(dest)) {
             ((ART*) vertex.neighborhood_ptr)->insert_element(src, dest, property, trace_block);
             vertex.degree++;
         }
